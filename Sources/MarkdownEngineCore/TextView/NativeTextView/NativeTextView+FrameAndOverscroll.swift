@@ -320,6 +320,44 @@ extension NativeTextView {
         }
     }
 
+    /// Scroll just enough to keep the insertion point on screen after an edit. AppKit's own reveal
+    /// runs before the managed frame has grown (and TextKit 2 may not have laid the new last line out
+    /// yet), so typing at the bottom edge left the caret below the viewport. Measured against the
+    /// real geometry, in document-view space, like `scrollRangeToVisible`'s reading-column path.
+    func revealInsertionPointAfterEdit() {
+        let sel = selectedRange()
+        guard sel.length == 0,
+              let tlm = textLayoutManager,
+              let scrollView = enclosingScrollView,
+              let location = tlm.textContentManager?.location(tlm.documentRange.location, offsetBy: sel.location)
+        else { return }
+        let segmentRange = NSTextRange(location: location)
+        tlm.ensureLayout(for: segmentRange)
+        var caret: CGRect?
+        tlm.enumerateTextSegments(in: segmentRange, type: .standard, options: [.upstreamAffinity]) { _, rect, _, _ in
+            caret = rect
+            return false
+        }
+        guard let caret else { return }
+        let cv = scrollView.contentView
+        let top = caret.minY + textContainerInset.height + frame.origin.y
+        let bottom = caret.maxY + textContainerInset.height + frame.origin.y
+        let margin: CGFloat = 24
+        let visibleTop = cv.bounds.origin.y + scrollView.contentInsets.top
+        let visibleBottom = cv.bounds.origin.y + cv.bounds.height
+        let targetY: CGFloat
+        if bottom + margin > visibleBottom {
+            targetY = bottom + margin - cv.bounds.height
+        } else if top - margin < visibleTop {
+            targetY = top - margin - scrollView.contentInsets.top
+        } else {
+            return
+        }
+        cv.scroll(to: CGPoint(x: cv.bounds.origin.x, y: targetY))
+        scrollView.reflectScrolledClipView(cv)
+        (scrollView as? ClampedScrollView)?.clampToInsets()
+    }
+
     /// Force TextKit 2 to lay out all fragments within the current visible rect.
     func ensureVisibleLayout() {
         guard let tlm = textLayoutManager else { return }
