@@ -134,7 +134,10 @@ final class TableGridUIView: UIView, UITextFieldDelegate, UIContextMenuInteracti
     }
 
     override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-        guard gesture is UIPanGestureRecognizer else { return true }
+        // UIKit also asks the view under the finger about recognizers attached to its ancestors (the table's
+        // scroll view, the note's text view). Vetoing those made every swipe that began on a table fail:
+        // the table couldn't be scrolled sideways and the note couldn't be scrolled by swiping on it.
+        guard gesture.view === self, gesture is UIPanGestureRecognizer else { return true }
         // Only a mostly-horizontal drag that starts on a column border, while editing.
         guard editingCell != nil, textView?.isEditable ?? false,
               info.layout.columnBorder(near: gesture.location(in: self), tolerance: 10) != nil,
