@@ -307,6 +307,9 @@ public final class MarkdownEditorController {
         #endif
     }
 
+    /// The editor's text right now (the model's binding can lag a keystroke behind).
+    public var text: String? { textView?.string }
+
     /// True once the editor's view exists.
     public var isAttached: Bool { textView != nil }
 
