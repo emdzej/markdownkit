@@ -47,6 +47,30 @@ final class NativeTextView: NSTextView {
     weak var layoutBridge: LayoutBridge?
     var baseFont: PlatformFont = PlatformFont.systemFont(ofSize: PlatformFont.systemFontSize)
 
+    // MARK: Highlights (see `EditorHighlights.swift`)
+    var highlights: [EditorHighlight] = [] {
+        didSet {
+            highlightTracker.track(highlights.isEmpty ? nil : textStorage)
+            for range in highlights.changedRanges(from: oldValue) {
+                layoutBridge?.invalidateLayout(forCharacterRange: NSIntersectionRange(range, NSRange(location: 0, length: (string as NSString).length)))
+            }
+        }
+    }
+    /// Called when typing moved the highlights; the embedder re-anchors them.
+    var onHighlightsShifted: (() -> Void)?
+    /// A plain click landed on this highlight.
+    var onHighlightClick: ((String) -> Void)?
+    lazy var highlightTracker: HighlightTracker = {
+        let tracker = HighlightTracker()
+        tracker.onEdit = { [weak self] location, old, new in
+            guard let self, !self.highlights.isEmpty else { return }
+            let moved = self.highlights.moved(forEditAt: location, oldLength: old, newLength: new)
+            self.highlights = moved
+            self.onHighlightsShifted?()
+        }
+        return tracker
+    }()
+
     // MARK: Caret-workaround state
     var caretIndicatorObservation: NSKeyValueObservation?
     weak var observedCaretIndicator: NSView?

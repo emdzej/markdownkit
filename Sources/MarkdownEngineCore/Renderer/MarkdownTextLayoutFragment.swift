@@ -80,6 +80,9 @@ final class MarkdownTextLayoutFragment: NSTextLayoutFragment {
         // 1. Code-block backgrounds (behind text)
         drawCodeBlockBackground(at: point, in: context)
 
+        // 1b. Embedder highlights (behind text)
+        drawHighlights(at: point, in: context)
+
         // 2. LaTeX images (behind text — hidden markers are invisible anyway)
         drawLatexImages(at: point, in: context)
 
@@ -154,6 +157,33 @@ final class MarkdownTextLayoutFragment: NSTextLayoutFragment {
             }
         }
         return nil
+    }
+
+    // MARK: - Embedder highlights
+
+    private func drawHighlights(at point: CGPoint, in context: CGContext) {
+        guard let host = textLayoutManager?.mdHost, !host.mdHighlights.isEmpty,
+              let frag = fragmentNSRange else { return }
+        let hits = host.mdHighlights.filter { NSIntersectionRange($0.range, frag).length > 0 }
+        guard !hits.isEmpty else { return }
+        mdPushGraphicsContext(context)
+        defer { mdPopGraphicsContext() }
+        for highlight in hits {
+            let local = NSRange(location: highlight.range.location - frag.location, length: highlight.range.length)
+            for line in textLineFragments {
+                let lr = line.characterRange
+                let part = NSIntersectionRange(local, lr)
+                guard part.length > 0 else { continue }
+                let tb = line.typographicBounds
+                let x0 = line.locationForCharacter(at: part.location).x
+                let x1 = NSMaxRange(part) >= NSMaxRange(lr) ? tb.width : line.locationForCharacter(at: NSMaxRange(part)).x
+                let rect = CGRect(x: point.x + tb.origin.x + min(x0, x1), y: point.y + tb.origin.y,
+                                  width: abs(x1 - x0), height: tb.height)
+                guard rect.width > 0 else { continue }
+                highlight.color.setFill()
+                PlatformBezierPath(roundedRect: rect.insetBy(dx: -1, dy: 1), xRadius: 3, yRadius: 3).fill()
+            }
+        }
     }
 
     // MARK: - Code Block Background

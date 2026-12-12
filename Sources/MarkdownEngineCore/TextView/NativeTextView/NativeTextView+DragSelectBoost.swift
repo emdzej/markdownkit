@@ -30,6 +30,10 @@ extension NativeTextView {
         }
 
         super.mouseDown(with: event)
+        // A plain click inside a highlight (no drag, no selection) opens its note.
+        if event.clickCount == 1, selectedRange().length == 0, let hit = highlights.highlight(at: selectedRange().location) {
+            onHighlightClick?(hit.id)
+        }
     }
 
     func performDragBoostTick() {

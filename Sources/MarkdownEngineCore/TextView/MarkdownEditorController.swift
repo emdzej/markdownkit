@@ -21,13 +21,13 @@ import Observation
 public final class MarkdownEditorController {
     #if os(macOS)
     @ObservationIgnored weak var textView: NativeTextView? {
-        didSet { if textView !== oldValue { observeEditing() } }
+        didSet { if textView !== oldValue { observeEditing(); attachHighlights() } }
     }
     #else
     @ObservationIgnored weak var textView: MarkdownUITextView? {
         didSet {
             textView?.editorController = self
-            if textView !== oldValue { observeEditing() }
+            if textView !== oldValue { observeEditing(); attachHighlights() }
         }
     }
     #endif
@@ -118,6 +118,80 @@ public final class MarkdownEditorController {
     }
 
     public init() {}
+
+    // MARK: Highlights
+
+    @ObservationIgnored private var storedHighlights: [EditorHighlight] = []
+    @ObservationIgnored private var scrollObservers: [NSObjectProtocol] = []
+    #if os(iOS)
+    @ObservationIgnored private var offsetObservation: NSKeyValueObservation?
+    #endif
+
+    /// Colored backgrounds painted behind ranges of the text; the text itself is untouched. The editor
+    /// keeps them on their text while the user types (`onHighlightsShifted`).
+    public var highlights: [EditorHighlight] {
+        get { textView?.highlights ?? storedHighlights }
+        set {
+            storedHighlights = newValue
+            textView?.highlights = newValue
+            highlightRevision &+= 1
+        }
+    }
+
+    /// Changes whenever the highlights moved, or the editor scrolled or relaid out: read it in a SwiftUI
+    /// body to re-place views (margin notes) that are aligned to `frame(ofHighlight:)`.
+    public private(set) var highlightRevision = 0
+
+    /// Typing moved the highlights; read `highlights` and re-anchor them.
+    @ObservationIgnored public var onHighlightsShifted: (() -> Void)?
+    /// A plain click or tap landed on a highlight (its id).
+    @ObservationIgnored public var onHighlightClick: ((String) -> Void)?
+
+    private func attachHighlights() {
+        for o in scrollObservers { NotificationCenter.default.removeObserver(o) }
+        scrollObservers = []
+        guard let textView else { return }
+        textView.highlights = storedHighlights
+        textView.onHighlightsShifted = { [weak self] in
+            guard let self else { return }
+            self.highlightRevision &+= 1
+            self.onHighlightsShifted?()
+        }
+        textView.onHighlightClick = { [weak self] id in self?.onHighlightClick?(id) }
+        #if os(macOS)
+        // The scroll view exists once the editor is in its window; try again a beat later if not yet.
+        func observeScrolling() {
+            guard let clip = textView.enclosingScrollView?.contentView else { return }
+            clip.postsBoundsChangedNotifications = true
+            scrollObservers.append(NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.highlightRevision &+= 1 }
+            })
+        }
+        if textView.enclosingScrollView != nil { observeScrolling() } else {
+            DispatchQueue.main.async { [weak self] in if self?.textView === textView { observeScrolling() } }
+        }
+        #else
+        offsetObservation = textView.observe(\.contentOffset) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.highlightRevision &+= 1 }
+        }
+        #endif
+    }
+
+    /// Where highlight `id` is, in the editor view's coordinates (origin top left), or nil when it
+    /// isn't in the text or its layout isn't there yet. Spans every line the highlight covers.
+    public func frame(ofHighlight id: String) -> CGRect? {
+        guard let textView, let h = textView.highlights.first(where: { $0.id == id }) else { return nil }
+        #if os(macOS)
+        guard let rect = textView.viewRect(forCharacterRange: h.range, using: textView.layoutBridge), rect != .zero else { return nil }
+        return rect
+        #else
+        guard let bridge = textView.layoutBridge else { return nil }
+        let box = bridge.boundingRect(forCharacterRange: h.range, in: textView.textContainer)
+        guard box != .zero else { return nil }
+        return box.offsetBy(dx: textView.textContainerInset.left - textView.bounds.minX,
+                            dy: textView.textContainerInset.top - textView.bounds.minY)
+        #endif
+    }
 
     private func observeEditing() {
         for observer in observers { NotificationCenter.default.removeObserver(observer) }

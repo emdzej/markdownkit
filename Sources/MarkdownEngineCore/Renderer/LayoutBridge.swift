@@ -97,6 +97,13 @@ final class LayoutBridge {
         textLayoutManager.textViewportLayoutController.layoutViewport()
     }
 
+    /// Lays the fragments covering `range` out again, which also redraws them.
+    func invalidateLayout(forCharacterRange range: NSRange) {
+        guard let textRange = textRange(for: range) else { return }
+        textLayoutManager.invalidateLayout(for: textRange)
+        textLayoutManager.textViewportLayoutController.layoutViewport()
+    }
+
     func removeTemporaryAttribute(_ attrName: NSAttributedString.Key, forCharacterRange range: NSRange) {
         guard let textRange = textRange(for: range) else { return }
         textLayoutManager.removeRenderingAttribute(attrName, for: textRange)

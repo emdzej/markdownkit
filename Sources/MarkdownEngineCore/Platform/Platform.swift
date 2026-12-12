@@ -247,6 +247,8 @@ protocol MarkdownLayoutHost: AnyObject {
     /// The text view's base font (`font` property).
     var mdFont: PlatformFont? { get }
     var mdSelectedRanges: [NSRange] { get }
+    /// Highlights painted behind the text (see `EditorHighlight`).
+    var mdHighlights: [EditorHighlight] { get }
     /// Forces TextKit 2 to lay out the visible viewport now.
     func ensureVisibleLayout()
 }

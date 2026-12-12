@@ -14,5 +14,7 @@ extension NativeTextView: MarkdownLayoutHost {
     var mdFont: PlatformFont? { font }
 
     var mdSelectedRanges: [NSRange] { selectedRanges.map(\.rangeValue) }
+
+    var mdHighlights: [EditorHighlight] { highlights }
 }
 #endif

@@ -42,6 +42,44 @@ final class MarkdownUITextView: UITextView {
     }()
     private var lastLayoutWidth: CGFloat = 0
 
+    // MARK: Highlights (see `EditorHighlights.swift`)
+    var highlights: [EditorHighlight] = [] {
+        didSet {
+            highlightTracker.track(highlights.isEmpty ? nil : textStorage)
+            for range in highlights.changedRanges(from: oldValue) {
+                layoutBridge?.invalidateLayout(forCharacterRange: NSIntersectionRange(range, NSRange(location: 0, length: textStorage.length)))
+            }
+        }
+    }
+    var onHighlightsShifted: (() -> Void)?
+    var onHighlightClick: ((String) -> Void)?
+    lazy var highlightTracker: HighlightTracker = {
+        let tracker = HighlightTracker()
+        tracker.onEdit = { [weak self] location, old, new in
+            guard let self, !self.highlights.isEmpty else { return }
+            self.highlights = self.highlights.moved(forEditAt: location, oldLength: old, newLength: new)
+            self.onHighlightsShifted?()
+        }
+        return tracker
+    }()
+
+    private lazy var highlightTap: UITapGestureRecognizer = {
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleHighlightTap(_:)))
+        tap.delegate = self
+        tap.cancelsTouchesInView = false
+        return tap
+    }()
+
+    private func highlight(at point: CGPoint) -> EditorHighlight? {
+        guard !highlights.isEmpty, let position = closestPosition(to: point) else { return nil }
+        return highlights.highlight(at: offset(from: beginningOfDocument, to: position))
+    }
+
+    @objc private func handleHighlightTap(_ gesture: UITapGestureRecognizer) {
+        guard let hit = highlight(at: gesture.location(in: self)) else { return }
+        onHighlightClick?(hit.id)
+    }
+
     init() {
         super.init(frame: .zero, textContainer: nil)
         // Opt into TextKit 2 explicitly; UITextView falls back to TextKit 1 if
@@ -63,6 +101,7 @@ final class MarkdownUITextView: UITextView {
         textContainer.lineFragmentPadding = 0
 
         addGestureRecognizer(checkboxTap)
+        addGestureRecognizer(highlightTap)
         textDropDelegate = self
 
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _: UITraitCollection) in
@@ -141,11 +180,15 @@ extension MarkdownUITextView: UIGestureRecognizerDelegate {
         if gestureRecognizer === checkboxTap {
             return checkboxRange(at: gestureRecognizer.location(in: self)) != nil
         }
+        if gestureRecognizer === highlightTap {
+            return highlight(at: gestureRecognizer.location(in: self)) != nil
+        }
         return super.gestureRecognizerShouldBegin(gestureRecognizer)
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-        false
+        // The highlight tap only observes: the caret still lands where the finger did.
+        g === highlightTap || other === highlightTap
     }
 }
 
@@ -153,6 +196,7 @@ extension MarkdownUITextView: MarkdownLayoutHost {
     var mdBackingScale: CGFloat { window?.screen.scale ?? traitCollection.displayScale }
     var mdFont: PlatformFont? { font }
     var mdSelectedRanges: [NSRange] { [selectedRange] }
+    var mdHighlights: [EditorHighlight] { highlights }
 
     func ensureVisibleLayout() {
         textLayoutManager?.textViewportLayoutController.layoutViewport()
