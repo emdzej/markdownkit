@@ -39,6 +39,15 @@ final class TableOverlayUIView: UIScrollView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// The table scrolls sideways only, and only when it is wider than its column. Otherwise this nested
+    /// scroll view's pan would start on a vertical swipe (or on a table that fits) and swallow it,
+    /// so the note underneath couldn't be scrolled by swiping on a table.
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === panGestureRecognizer else { return super.gestureRecognizerShouldBegin(gestureRecognizer) }
+        let velocity = panGestureRecognizer.velocity(in: self)
+        return contentSize.width > bounds.width + 0.5 && abs(velocity.x) > abs(velocity.y)
+    }
+
     func update(info: TableRenderInfo) {
         guard gridView.info !== info else { return }
         gridView.update(info: info)
