@@ -83,6 +83,8 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate, Prog
     var pendingEditedRange: NSRange? = nil
     var pendingPreEditActiveTokenIndices: Set<Int>? = nil
     var previousCaretLocation: Int? = nil
+    /// The previous selection, so a keyboard move knows which edge of a selection moved.
+    var previousRevealSelection: NSRange? = nil
     /// Drag-select suppressed a restyle; replayed on the next non-drag selection change.
     var needsRestyleAfterDrag = false
 

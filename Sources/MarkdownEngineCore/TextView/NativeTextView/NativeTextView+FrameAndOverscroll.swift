@@ -325,11 +325,26 @@ extension NativeTextView {
     /// yet), so typing at the bottom edge left the caret below the viewport. Measured against the
     /// real geometry, in document-view space, like `scrollRangeToVisible`'s reading-column path.
     func revealInsertionPointAfterEdit() {
+        revealSelectionEdge()
+    }
+
+    /// Same reveal for keyboard navigation (arrows, Page Up/Down, ⌘↑/↓): AppKit's own scroll doesn't
+    /// follow the caret in this view stack. For an extended selection the edge that moved since
+    /// `previous` is the one kept in view; without one, the insertion point or the selection's end.
+    func revealSelectionEdge(previous: NSRange? = nil) {
         let sel = selectedRange()
-        guard sel.length == 0,
-              let tlm = textLayoutManager,
+        let edge: Int
+        if sel.length == 0 {
+            edge = sel.location
+        } else if let previous, previous.length > 0, previous.location != sel.location,
+                  NSMaxRange(previous) == NSMaxRange(sel) {
+            edge = sel.location
+        } else {
+            edge = NSMaxRange(sel)
+        }
+        guard let tlm = textLayoutManager,
               let scrollView = enclosingScrollView,
-              let location = tlm.textContentManager?.location(tlm.documentRange.location, offsetBy: sel.location)
+              let location = tlm.textContentManager?.location(tlm.documentRange.location, offsetBy: edge)
         else { return }
         let segmentRange = NSTextRange(location: location)
         tlm.ensureLayout(for: segmentRange)

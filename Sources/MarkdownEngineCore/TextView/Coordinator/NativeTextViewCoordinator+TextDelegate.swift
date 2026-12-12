@@ -306,7 +306,13 @@ extension NativeTextViewCoordinator {
         // Skip during a pending edit — viewRect is stale until textDidChange's restyle runs; otherwise the overlay flashes to the old Y before settling.
         if !shouldSkipSelectionRestyle {
             updateCodeBlockSelection(textView: tv, tokens: tokens)
+            // Arrow keys and friends: AppKit's own reveal doesn't follow the caret here. Runs after the
+            // restyle above, since revealing markers can change the line's height.
+            if currentEventType == .keyDown, let native = tv as? NativeTextView {
+                native.revealSelectionEdge(previous: previousRevealSelection)
+            }
         }
+        previousRevealSelection = selRange
     }
 
     public func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
