@@ -125,6 +125,7 @@ public final class MarkdownEditorController {
     @ObservationIgnored private var scrollObservers: [NSObjectProtocol] = []
     #if os(iOS)
     @ObservationIgnored private var offsetObservation: NSKeyValueObservation?
+    @ObservationIgnored private var scrollPoller: ScrollPoller?
     #endif
 
     /// Colored backgrounds painted behind ranges of the text; the text itself is untouched. The editor
@@ -176,6 +177,13 @@ public final class MarkdownEditorController {
         #else
         offsetObservation = textView.observe(\.contentOffset) { [weak self] _, _ in
             MainActor.assumeIsolated { self?.highlightRevision &+= 1; self?.onScroll?() }
+        }
+        // The observation above misses some scrolling (a drag, the deceleration after it), which left
+        // margin notes where they were; looking at the offset every frame doesn't.
+        scrollPoller?.stop()
+        scrollPoller = ScrollPoller(textView) { [weak self] in
+            self?.highlightRevision &+= 1
+            self?.onScroll?()
         }
         #endif
     }
@@ -481,3 +489,33 @@ public final class MarkdownEditorController {
         #endif
     }
 }
+
+#if os(iOS)
+/// Calls `changed` on the frame after a text view's content offset or size changed.
+@MainActor
+private final class ScrollPoller: NSObject {
+    private weak var view: UIScrollView?
+    private var link: CADisplayLink?
+    private var last = CGPoint.zero
+    private let changed: () -> Void
+
+    init(_ view: UIScrollView, changed: @escaping () -> Void) {
+        self.view = view
+        self.changed = changed
+        super.init()
+        last = view.contentOffset
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() { link?.invalidate(); link = nil }
+
+    @objc private func tick() {
+        guard let view else { stop(); return }
+        guard view.window != nil, view.contentOffset != last else { return }
+        last = view.contentOffset
+        changed()
+    }
+}
+#endif

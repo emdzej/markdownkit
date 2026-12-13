@@ -46,9 +46,20 @@ final class MarkdownUITextView: UITextView {
     var highlights: [EditorHighlight] = [] {
         didSet {
             highlightTracker.track(highlights.isEmpty ? nil : textStorage)
-            for range in highlights.changedRanges(from: oldValue) {
-                layoutBridge?.invalidateLayout(forCharacterRange: NSIntersectionRange(range, NSRange(location: 0, length: textStorage.length)))
+            let changed = highlights.changedRanges(from: oldValue)
+            // Typing shifts them from inside `didProcessEditing`, where invalidating makes TextKit 2 lay
+            // out the viewport and raise an exception (a crash when typing next to a highlight).
+            if shiftingHighlights {
+                DispatchQueue.main.async { [weak self] in self?.invalidateHighlightLayout(changed) }
+            } else {
+                invalidateHighlightLayout(changed)
             }
+        }
+    }
+    private var shiftingHighlights = false
+    private func invalidateHighlightLayout(_ ranges: [NSRange]) {
+        for range in ranges {
+            layoutBridge?.invalidateLayout(forCharacterRange: NSIntersectionRange(range, NSRange(location: 0, length: textStorage.length)))
         }
     }
     var onHighlightsShifted: (() -> Void)?
@@ -59,7 +70,9 @@ final class MarkdownUITextView: UITextView {
         let tracker = HighlightTracker()
         tracker.onEdit = { [weak self] location, old, new in
             guard let self, !self.highlights.isEmpty else { return }
+            self.shiftingHighlights = true
             self.highlights = self.highlights.moved(forEditAt: location, oldLength: old, newLength: new)
+            self.shiftingHighlights = false
             self.onHighlightsShifted?()
         }
         return tracker
