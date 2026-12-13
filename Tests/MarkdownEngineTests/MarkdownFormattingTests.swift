@@ -48,6 +48,14 @@ struct MarkdownFormattingTests {
         #expect(result.0 == "gone")
     }
 
+    @Test func highlightWrapsAndUnwraps() {
+        let text = "a key word"
+        let on = apply(MarkdownFormatting.toggle(.mark, in: text, selection: NSRange(location: 2, length: 3)), to: text)
+        #expect(on.0 == "a ==key== word")
+        let off = apply(MarkdownFormatting.toggle(.mark, in: on.0, selection: on.1), to: on.0)
+        #expect(off.0 == text)
+    }
+
     @Test func headingReplacesListPrefixAndToggles() {
         let text = "- item\nnext"
         let heading = apply(MarkdownFormatting.setBlock(.heading, in: text, selection: NSRange(location: 3, length: 0)), to: text)
