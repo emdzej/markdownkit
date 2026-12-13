@@ -36,10 +36,30 @@ extension NativeTextView {
         }
     }
 
+    /// `super.mouseDown` runs AppKit's own tracking loop, which only pulls drag and up events off the queue;
+    /// wheel and trackpad scrolls wait there until the button is released. The boost timer fires inside that
+    /// loop, so it takes them out itself and scrolls.
+    private func drainScrollEventsDuringDrag(in scrollView: NSScrollView) {
+        let mode = RunLoop.current.currentMode ?? .eventTracking
+        var dy: CGFloat = 0
+        var dx: CGFloat = 0
+        while let event = NSApp.nextEvent(matching: .scrollWheel, until: .distantPast, inMode: mode, dequeue: true) {
+            let unit: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 10
+            dy += event.scrollingDeltaY * unit
+            dx += event.scrollingDeltaX * unit
+        }
+        guard dy != 0 || dx != 0 else { return }
+        let origin = scrollView.contentView.bounds.origin
+        scrollView.contentView.scroll(to: CGPoint(x: origin.x, y: origin.y - dy))
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        (scrollView as? ClampedScrollView)?.clampToInsets()
+    }
+
     func performDragBoostTick() {
         guard let window = self.window,
               let scrollView = enclosingScrollView,
               let start = dragStartMouseScreenLoc else { return }
+        drainScrollEventsDuringDrag(in: scrollView)
 
         let mouseScreen = NSEvent.mouseLocation
         let dragPolicy = configuration.dragSelection
