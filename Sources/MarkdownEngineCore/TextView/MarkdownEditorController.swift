@@ -164,7 +164,7 @@ public final class MarkdownEditorController {
             guard let clip = textView.enclosingScrollView?.contentView else { return }
             clip.postsBoundsChangedNotifications = true
             scrollObservers.append(NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.highlightRevision &+= 1 }
+                MainActor.assumeIsolated { self?.highlightRevision &+= 1; self?.onScroll?() }
             })
         }
         if textView.enclosingScrollView != nil { observeScrolling() } else {
@@ -172,8 +172,53 @@ public final class MarkdownEditorController {
         }
         #else
         offsetObservation = textView.observe(\.contentOffset) { [weak self] _, _ in
-            MainActor.assumeIsolated { self?.highlightRevision &+= 1 }
+            MainActor.assumeIsolated { self?.highlightRevision &+= 1; self?.onScroll?() }
         }
+        #endif
+    }
+
+    // MARK: Reading position
+
+    /// Called when the editor scrolled (also while it's being laid out); read `topVisibleCharacter`.
+    @ObservationIgnored public var onScroll: (() -> Void)?
+
+    /// The character (UTF-16 offset) at the top edge of what's on screen, or nil before the editor has layout.
+    public var topVisibleCharacter: Int? {
+        guard let textView else { return nil }
+        #if os(macOS)
+        guard let scrollView = textView.enclosingScrollView, let doc = scrollView.documentView else { return nil }
+        let clip = scrollView.contentView.bounds
+        let docPoint = CGPoint(x: clip.minX, y: clip.minY + scrollView.contentInsets.top + 2)
+        var point = textView.convert(docPoint, from: doc)
+        point.x = textView.textContainerOrigin.x + 24
+        return min(textView.characterIndexForInsertion(at: point), (textView.string as NSString).length)
+        #else
+        let point = CGPoint(x: textView.textContainerInset.left + 8,
+                            y: textView.contentOffset.y + textView.adjustedContentInset.top + 2)
+        guard let position = textView.closestPosition(to: point) else { return nil }
+        return textView.offset(from: textView.beginningOfDocument, to: position)
+        #endif
+    }
+
+    /// Scrolls so the line holding `character` is at the top edge; the selection and focus stay as they are.
+    public func scroll(toCharacter character: Int) {
+        guard let textView else { return }
+        let length = (textView.string as NSString).length
+        let probe = NSRange(location: min(max(character, 0), max(length - 1, 0)), length: length > 0 ? 1 : 0)
+        #if os(macOS)
+        guard let scrollView = textView.enclosingScrollView,
+              let rect = textView.viewRect(forCharacterRange: probe, using: textView.layoutBridge), rect != .zero else { return }
+        let origin = scrollView.contentView.bounds.origin
+        scrollView.contentView.scroll(to: CGPoint(x: origin.x, y: origin.y + rect.minY - scrollView.contentInsets.top))
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        (scrollView as? ClampedScrollView)?.clampToInsets()
+        #else
+        guard let bridge = textView.layoutBridge else { return }
+        let box = bridge.boundingRect(forCharacterRange: probe, in: textView.textContainer)
+        guard box != .zero else { return }
+        let top = box.minY + textView.textContainerInset.top - textView.adjustedContentInset.top
+        let maxY = max(textView.contentSize.height - textView.bounds.height + textView.adjustedContentInset.bottom, -textView.adjustedContentInset.top)
+        textView.setContentOffset(CGPoint(x: 0, y: min(max(top, -textView.adjustedContentInset.top), maxY)), animated: false)
         #endif
     }
 
