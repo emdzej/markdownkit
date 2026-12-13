@@ -242,6 +242,15 @@ public final class MarkdownEditorController {
         return rect
         #else
         guard let bridge = textView.layoutBridge else { return nil }
+        // Measuring a highlight lays its text out, and doing that for notes far off screen (each frame
+        // while scrolling) shifted the content size under the reader: the view jumped to the end or back.
+        // So only ask about the ones within the screen's characters.
+        if let top = textView.closestPosition(to: CGPoint(x: textView.textContainerInset.left + 8, y: textView.contentOffset.y)),
+           let bottom = textView.closestPosition(to: CGPoint(x: textView.textContainerInset.left + 8, y: textView.contentOffset.y + textView.bounds.height)) {
+            let first = textView.offset(from: textView.beginningOfDocument, to: top)
+            let last = textView.offset(from: textView.beginningOfDocument, to: bottom)
+            guard NSMaxRange(h.range) >= first - 200, h.range.location <= last + 200 else { return nil }
+        }
         let box = bridge.boundingRect(forCharacterRange: h.range, in: textView.textContainer)
         guard box != .zero else { return nil }
         return box.offsetBy(dx: textView.textContainerInset.left - textView.bounds.minX,
