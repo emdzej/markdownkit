@@ -53,6 +53,8 @@ final class MarkdownUITextView: UITextView {
     }
     var onHighlightsShifted: (() -> Void)?
     var onHighlightClick: ((String) -> Void)?
+    /// Extra items for the edit menu when text is selected (the host's "Highlight").
+    var selectionMenu: (() -> [EditorMenuEntry])?
     lazy var highlightTracker: HighlightTracker = {
         let tracker = HighlightTracker()
         tracker.onEdit = { [weak self] location, old, new in

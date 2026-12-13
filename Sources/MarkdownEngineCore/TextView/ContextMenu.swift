@@ -17,6 +17,10 @@ extension NativeTextViewWrapper.Coordinator {
                   for event: NSEvent,
                   at charIndex: Int) -> NSMenu? {
         let customMenu = menu.copy() as? NSMenu ?? NSMenu()
+        if textView.selectedRange().length > 0, let entries = (textView as? NativeTextView)?.selectionMenu?(), !entries.isEmpty {
+            for (offset, entry) in entries.enumerated() { customMenu.insertItem(MainActor.assumeIsolated { entry.menuItem() }, at: offset) }
+            customMenu.insertItem(NSMenuItem.separator(), at: entries.count)
+        }
         for (offset, item) in markerMenuItems(for: textView, at: charIndex).enumerated() {
             customMenu.insertItem(item, at: offset)
         }

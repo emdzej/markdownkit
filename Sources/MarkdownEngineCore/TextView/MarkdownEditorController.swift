@@ -146,6 +146,8 @@ public final class MarkdownEditorController {
     @ObservationIgnored public var onHighlightsShifted: (() -> Void)?
     /// A plain click or tap landed on a highlight (its id).
     @ObservationIgnored public var onHighlightClick: ((String) -> Void)?
+    /// Items added to the menu of a text selection (right-click on the Mac, the edit menu on iOS).
+    @ObservationIgnored public var selectionMenu: (() -> [EditorMenuEntry])?
 
     private func attachHighlights() {
         for o in scrollObservers { NotificationCenter.default.removeObserver(o) }
@@ -158,6 +160,7 @@ public final class MarkdownEditorController {
             self.onHighlightsShifted?()
         }
         textView.onHighlightClick = { [weak self] id in self?.onHighlightClick?(id) }
+        textView.selectionMenu = { [weak self] in self?.selectionMenu?() ?? [] }
         #if os(macOS)
         // The scroll view exists once the editor is in its window; try again a beat later if not yet.
         func observeScrolling() {

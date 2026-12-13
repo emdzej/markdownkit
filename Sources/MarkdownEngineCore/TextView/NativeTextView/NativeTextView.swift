@@ -60,6 +60,8 @@ final class NativeTextView: NSTextView {
     var onHighlightsShifted: (() -> Void)?
     /// A plain click landed on this highlight.
     var onHighlightClick: ((String) -> Void)?
+    /// Extra items for the context menu when text is selected (the host's "Highlight").
+    var selectionMenu: (() -> [EditorMenuEntry])?
     lazy var highlightTracker: HighlightTracker = {
         let tracker = HighlightTracker()
         tracker.onEdit = { [weak self] location, old, new in

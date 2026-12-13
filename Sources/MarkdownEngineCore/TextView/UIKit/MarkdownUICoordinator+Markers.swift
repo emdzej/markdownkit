@@ -15,7 +15,8 @@ extension MarkdownUICoordinator {
     public func textView(_ textView: UITextView, editMenuForTextIn range: NSRange,
                          suggestedActions: [UIMenuElement]) -> UIMenu? {
         guard let tv = textView as? MarkdownUITextView else { return nil }
-        let elements = Self.markerMenuElements(for: tv, at: range.location)
+        var elements = Self.markerMenuElements(for: tv, at: range.location)
+        if range.length > 0, let entries = tv.selectionMenu?() { elements += entries.map { $0.menuElement() } }
         guard !elements.isEmpty else { return nil }
         return UIMenu(children: elements + suggestedActions)
     }

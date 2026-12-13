@@ -114,3 +114,54 @@ final class HighlightTracker: NSObject {
 
     deinit { NotificationCenter.default.removeObserver(self) }
 }
+
+// MARK: Selection menu
+
+/// An item the host adds to the menu shown for a text selection (Mac context menu, iOS edit menu).
+public struct EditorMenuEntry {
+    public var title: String
+    public var systemImage: String?
+    public var children: [EditorMenuEntry]
+    public var action: (() -> Void)?
+
+    public init(title: String, systemImage: String? = nil, children: [EditorMenuEntry] = [], action: (() -> Void)? = nil) {
+        self.title = title
+        self.systemImage = systemImage
+        self.children = children
+        self.action = action
+    }
+}
+
+#if os(macOS)
+import AppKit
+
+private final class EntryMenuItem: NSMenuItem {
+    var handler: (() -> Void)?
+    @objc func run() { handler?() }
+}
+
+extension EditorMenuEntry {
+    @MainActor func menuItem() -> NSMenuItem {
+        let item = EntryMenuItem(title: title, action: children.isEmpty ? #selector(EntryMenuItem.run) : nil, keyEquivalent: "")
+        item.target = item
+        item.handler = action
+        if let systemImage { item.image = NSImage(systemSymbolName: systemImage, accessibilityDescription: nil) }
+        if !children.isEmpty {
+            let submenu = NSMenu(title: title)
+            for child in children { submenu.addItem(child.menuItem()) }
+            item.submenu = submenu
+        }
+        return item
+    }
+}
+#elseif os(iOS)
+import UIKit
+
+extension EditorMenuEntry {
+    @MainActor func menuElement() -> UIMenuElement {
+        let image = systemImage.flatMap { UIImage(systemName: $0) }
+        if !children.isEmpty { return UIMenu(title: title, image: image, children: children.map { $0.menuElement() }) }
+        return UIAction(title: title, image: image) { [action] _ in action?() }
+    }
+}
+#endif
