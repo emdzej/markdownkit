@@ -224,6 +224,11 @@ enum MarkdownSourceStyler {
                 for marker in markers { attrs.append((marker, ctx.muted)) }
                 styleInlines(children, font: font, ctx: ctx, into: &attrs)
 
+            case .mark(let range, let markers, let children):
+                attrs.append((range, [.backgroundColor: ctx.theme.markBackground]))
+                for marker in markers { attrs.append((marker, ctx.muted)) }
+                styleInlines(children, font: font, ctx: ctx, into: &attrs)
+
             case .code(let range, _):
                 attrs.append((range, [.foregroundColor: ctx.style.codeColor, .backgroundColor: ctx.codeBackground,
                                       .spellingState: 0]))

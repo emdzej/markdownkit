@@ -89,7 +89,7 @@ enum MarkdownASTStyler {
             for node in nodes {
                 switch node {
                 case .code(let range, _): ranges.append(range)
-                case .emphasis(_, _, _, let children), .strikethrough(_, _, let children),
+                case .emphasis(_, _, _, let children), .strikethrough(_, _, let children), .mark(_, _, let children),
                      .link(_, _, _, _, let children): walk(children)
                 default: break
                 }
@@ -461,6 +461,10 @@ enum MarkdownASTStyler {
                 ]))
                 styleInlines(children, font: font, ctx: ctx, into: &attrs)
 
+            case .mark(_, let markers, let children):
+                attrs.append((content(of: markers), [.backgroundColor: ctx.theme.markBackground]))
+                styleInlines(children, font: font, ctx: ctx, into: &attrs)
+
             case .code(let range, let contentRange):
                 attrs.append((contentRange, [.font: ctx.codeFont, .backgroundColor: ctx.codeBackground]))
                 if let color = ctx.theme.inlineCodeText { attrs.append((contentRange, [.foregroundColor: color])) }
@@ -542,6 +546,10 @@ enum MarkdownASTStyler {
                 if !active { shrink(markers, ctx: ctx, into: &attrs) }
                 shrinkInlineMarkers(children, ctx: ctx, forceReveal: active, into: &attrs)
             case .strikethrough(let range, let markers, let children):
+                let active = forceReveal || ctx.isActive(range)
+                if !active { shrink(markers, ctx: ctx, into: &attrs) }
+                shrinkInlineMarkers(children, ctx: ctx, forceReveal: active, into: &attrs)
+            case .mark(let range, let markers, let children):
                 let active = forceReveal || ctx.isActive(range)
                 if !active { shrink(markers, ctx: ctx, into: &attrs) }
                 shrinkInlineMarkers(children, ctx: ctx, forceReveal: active, into: &attrs)

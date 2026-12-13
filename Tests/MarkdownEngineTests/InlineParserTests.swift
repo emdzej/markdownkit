@@ -219,6 +219,23 @@ struct InlineParserTests {
         ])
     }
 
+    @Test("==highlight==, content recursively parsed")
+    func mark() {
+        #expect(InlineParser.parse("==x==") == [
+            .mark(range: r(0, 5), markers: [r(0, 2), r(3, 2)], children: [.text(r(2, 1))]),
+        ])
+        #expect(InlineParser.parse("a ==*x*== b").contains {
+            if case .mark = $0 { return true } else { return false }
+        })
+    }
+
+    @Test("== that isn't a highlight stays text")
+    func notMark() {
+        for source in ["a == b == c", "====", "===x===", "==x", "== x==", "==x ==", "a==\nb=="] {
+            #expect(!InlineParser.parse(source).contains { if case .mark = $0 { return true } else { return false } }, "\(source)")
+        }
+    }
+
     // MARK: - Backslash escapes
 
     @Test("escaped punctuation becomes an escape node")

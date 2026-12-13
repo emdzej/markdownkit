@@ -77,6 +77,8 @@ public struct MarkdownEditorTheme: Sendable {
     /// Stroke color used for strikethrough decorations
     /// (e.g. completed task list items, horizontal rules).
     public var strikethroughColor: PlatformColor
+    /// Background of `==highlighted==` text.
+    public var markBackground: PlatformColor
 
     // MARK: Surfaces and blocks (nil keeps the built-in look)
 
@@ -126,6 +128,7 @@ public struct MarkdownEditorTheme: Sendable {
         latexLightModeText: PlatformColor = .black,
         latexDarkModeText: PlatformColor = .white,
         strikethroughColor: PlatformColor = .mdLabel,
+        markBackground: PlatformColor = PlatformColor(red: 1.0, green: 0.84, blue: 0.2, alpha: 0.4),
         background: PlatformColor? = nil,
         headingText: PlatformColor? = nil,
         headingFontName: String? = nil,
@@ -153,6 +156,7 @@ public struct MarkdownEditorTheme: Sendable {
         self.latexLightModeText = latexLightModeText
         self.latexDarkModeText = latexDarkModeText
         self.strikethroughColor = strikethroughColor
+        self.markBackground = markBackground
         self.background = background
         self.headingText = headingText
         self.headingFontName = headingFontName

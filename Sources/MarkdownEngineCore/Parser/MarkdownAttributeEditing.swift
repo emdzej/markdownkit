@@ -66,7 +66,7 @@ public enum MarkdownAttributeEditing {
                     guard contains(range, location) else { continue }
                     if kinds.contains(.link) { best = make(.link, range: range, url: url, markers: markers, ns: ns) }
                     visit(children)
-                case .emphasis(_, let range, _, let children), .strikethrough(let range, _, let children):
+                case .emphasis(_, let range, _, let children), .strikethrough(let range, _, let children), .mark(let range, _, let children):
                     if contains(range, location) { visit(children) }
                 default:
                     continue

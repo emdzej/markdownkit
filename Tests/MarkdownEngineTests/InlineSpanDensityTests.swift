@@ -77,7 +77,8 @@ struct InlineSpanDensityTests {
 
     @Test("the containment rewrite changes no tree in a 4000-input corpus")
     func corpusFingerprint() {
-        #expect(fingerprint(corpus(4000)) == "7f4c1031946a7b9b")
+        // Re-pinned when `==highlight==` was added: the corpus has `==` atoms.
+        #expect(fingerprint(corpus(4000)) == "267bc0a228e88425")
     }
 
     // MARK: - Cost curve

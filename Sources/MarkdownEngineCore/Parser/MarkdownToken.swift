@@ -32,6 +32,8 @@ enum MarkdownTokenKind {
     case inlineLatex
     case imageLink
     case strikethrough
+    /// `==text==`, a highlight.
+    case mark
     case table
     /// A CommonMark backslash escape; marker is the `\`, content the escaped literal char.
     case backslashEscape

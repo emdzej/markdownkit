@@ -22,7 +22,7 @@ public enum MarkdownFormatting {
 
     /// Inline styles that wrap text in a marker.
     public enum InlineStyle: String, CaseIterable, Sendable {
-        case bold, italic, strikethrough, code
+        case bold, italic, strikethrough, code, mark
 
         public var marker: String {
             switch self {
@@ -30,6 +30,7 @@ public enum MarkdownFormatting {
             case .italic: "*"
             case .strikethrough: "~~"
             case .code: "`"
+            case .mark: "=="
             }
         }
     }

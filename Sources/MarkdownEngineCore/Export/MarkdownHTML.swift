@@ -480,7 +480,7 @@ struct Renderer {
             switch node {
             case .text(let r): return source(r)
             case .code(_, let c): return source(c)
-            case .emphasis(_, _, _, let children), .strikethrough(_, _, let children), .link(_, _, _, _, let children):
+            case .emphasis(_, _, _, let children), .strikethrough(_, _, let children), .mark(_, _, let children), .link(_, _, _, _, let children):
                 return plain(children)
             case .image(_, let alt, _, _): return source(alt)
             case .inlineLatex(_, let c, _): return source(c)
@@ -506,6 +506,8 @@ struct Renderer {
                 }
             case .strikethrough(_, _, let children):
                 html += "<del>\(inline(children))</del>"
+            case .mark(_, _, let children):
+                html += "<mark>\(inline(children))</mark>"
             case .link(let range, _, let url, let markers, let children):
                 html += link(range: range, url: url, markers: markers, children: children)
             case .image(_, let alt, let url, let markers):

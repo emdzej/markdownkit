@@ -72,6 +72,7 @@ struct MarkdownHTMLTests {
         #expect(out.contains("<strong>bold</strong>"))
         #expect(out.contains("<em>it</em>"))
         #expect(out.contains("<del>gone</del>"))
+        #expect(html("a ==key== b").contains("<mark>key</mark>"))
         #expect(out.contains("<code>code</code>"))
         #expect(out.contains("<a class=\"nmw-link\" href=\"https://swift.org\">site</a>"))
         #expect(out.contains("<span class=\"nmw-link\">note</span>"))

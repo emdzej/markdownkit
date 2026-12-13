@@ -51,6 +51,8 @@ indirect enum InlineNode: Equatable {
     case image(range: NSRange, alt: NSRange, url: NSRange, markers: [NSRange])
     /// `~~text~~`. `markers` is `[openMarker, closeMarker]`; content recursively parsed.
     case strikethrough(range: NSRange, markers: [NSRange], children: [InlineNode])
+    /// `==text==` (Obsidian's highlight): the text drawn on a colored background.
+    case mark(range: NSRange, markers: [NSRange], children: [InlineNode])
     /// `$math$` — opaque. `markers` is `[ "$", "$" ]`.
     case inlineLatex(range: NSRange, content: NSRange, markers: [NSRange])
     /// Backslash escape `\x`; `marker` is the `\`, `character` the now-literal punctuation.
@@ -70,6 +72,7 @@ enum InlineParser {
     private static let rparen: unichar = 0x29
     private static let backslash: unichar = 0x5C
     private static let tilde: unichar = 0x7E
+    private static let equals: unichar = 0x3D
     private static let dollar: unichar = 0x24
     private static let lbrace: unichar = 0x7B
     private static let rbrace: unichar = 0x7D
@@ -101,6 +104,7 @@ enum InlineParser {
         case link(range: NSRange, textRange: NSRange, url: NSRange, markers: [NSRange])
         case image(range: NSRange, alt: NSRange, url: NSRange, markers: [NSRange])
         case strikethrough(range: NSRange, contentRange: NSRange, markers: [NSRange])
+        case mark(range: NSRange, contentRange: NSRange, markers: [NSRange])
         case inlineLatex(range: NSRange, content: NSRange, markers: [NSRange])
         case escape(range: NSRange, character: NSRange, marker: NSRange)
 
@@ -108,7 +112,7 @@ enum InlineParser {
             switch self {
             case .code(let r, _), .emphasis(_, let r, _, _), .link(let r, _, _, _),
                  .image(let r, _, _, _),
-                 .strikethrough(let r, _, _), .inlineLatex(let r, _, _), .escape(let r, _, _):
+                 .strikethrough(let r, _, _), .mark(let r, _, _), .inlineLatex(let r, _, _), .escape(let r, _, _):
                 return r
             }
         }
@@ -245,6 +249,7 @@ enum InlineParser {
         if c == bang, c1 == lbracket { return matchImage(ns, len, start: i) }
         if c == lbracket { return matchLink(ns, len, start: i) }
         if c == tilde, c1 == tilde { return matchStrikethrough(ns, len, start: i) }
+        if c == equals, c1 == equals { return matchMark(ns, len, start: i) }
         if c == dollar, c1 != dollar { return matchInlineLatex(ns, len, start: i) }
         return nil
     }
@@ -327,6 +332,31 @@ enum InlineParser {
         }
         return nil
     }
+
+    /// `==text==` — text has no `=`, doesn't start or end with a space, isn't part of a longer `=` run.
+    private static func matchMark(_ ns: NSString, _ len: Int, start i: Int) -> Span? {
+        if i > 0, ns.character(at: i - 1) == equals { return nil }
+        let contentStart = i + 2
+        guard contentStart < len, peek(ns, contentStart, len) != equals, !isSpace(ns.character(at: contentStart)) else { return nil }
+        var k = contentStart
+        while k < len {
+            let ch = ns.character(at: k)
+            if ch == newline { return nil }
+            if ch == equals {
+                guard peek(ns, k + 1, len) == equals, !isSpace(ns.character(at: k - 1)),
+                      peek(ns, k + 2, len) != equals else { return nil }
+                return .mark(
+                    range: NSRange(location: i, length: (k + 2) - i),
+                    contentRange: NSRange(location: contentStart, length: k - contentStart),
+                    markers: [NSRange(location: i, length: 2), NSRange(location: k, length: 2)]
+                )
+            }
+            k += 1
+        }
+        return nil
+    }
+
+    private static func isSpace(_ ch: unichar) -> Bool { ch == 0x20 || ch == 0x09 }
 
     /// `$ math $` — single dollars, content has no `$`, passes the math heuristic.
     private static func matchInlineLatex(_ ns: NSString, _ len: Int, start i: Int) -> Span? {
@@ -587,6 +617,9 @@ enum InlineParser {
             case .strikethrough(let range, let contentRange, let markers):
                 result.append(.strikethrough(range: range, markers: markers,
                                              children: reparse(contentRange, ns: ns)))
+            case .mark(let range, let contentRange, let markers):
+                result.append(.mark(range: range, markers: markers,
+                                    children: reparse(contentRange, ns: ns)))
             case .inlineLatex(let range, let content, let markers):
                 result.append(.inlineLatex(range: range, content: content, markers: markers))
             case .escape(let range, let character, let marker):
@@ -624,6 +657,7 @@ enum InlineParser {
         case .link(let r, let tr, let u, let m, let ch): return .link(range: s(r), textRange: s(tr), url: s(u), markers: m.map(s), children: offsetNodes(ch, by: d))
         case .image(let r, let a, let u, let m): return .image(range: s(r), alt: s(a), url: s(u), markers: m.map(s))
         case .strikethrough(let r, let m, let ch): return .strikethrough(range: s(r), markers: m.map(s), children: offsetNodes(ch, by: d))
+        case .mark(let r, let m, let ch): return .mark(range: s(r), markers: m.map(s), children: offsetNodes(ch, by: d))
         case .inlineLatex(let r, let c, let m): return .inlineLatex(range: s(r), content: s(c), markers: m.map(s))
         case .escape(let r, let c, let m): return .escape(range: s(r), character: s(c), marker: s(m))
         }

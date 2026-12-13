@@ -141,7 +141,7 @@ private final class EntryMenuItem: NSMenuItem {
 }
 
 extension EditorMenuEntry {
-    @MainActor func menuItem() -> NSMenuItem {
+    nonisolated func menuItem() -> NSMenuItem {
         let item = EntryMenuItem(title: title, action: children.isEmpty ? #selector(EntryMenuItem.run) : nil, keyEquivalent: "")
         item.target = item
         item.handler = action
