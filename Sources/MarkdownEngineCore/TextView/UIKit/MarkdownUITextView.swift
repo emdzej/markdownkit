@@ -41,6 +41,37 @@ final class MarkdownUITextView: UITextView {
         return field
     }()
     private var lastLayoutWidth: CGFloat = 0
+    /// The character at the top of the screen when the width started to change (the outline closing,
+    /// a sidebar, rotation); the text rewraps, and the view is put back on it.
+    private var anchorBeforeResize: Int?
+
+    override var bounds: CGRect {
+        willSet { noteWidthChange(to: newValue.width) }
+    }
+    override var frame: CGRect {
+        willSet { noteWidthChange(to: newValue.width) }
+    }
+
+    private func noteWidthChange(to width: CGFloat) {
+        guard anchorBeforeResize == nil, lastLayoutWidth > 0, abs(width - bounds.width) > 0.5,
+              contentOffset.y > -adjustedContentInset.top + 1 else { return }
+        let point = CGPoint(x: textContainerInset.left + 8, y: contentOffset.y + adjustedContentInset.top + 2)
+        guard let position = closestPosition(to: point) else { return }
+        anchorBeforeResize = offset(from: beginningOfDocument, to: position)
+    }
+
+    private func restoreAnchorAfterResize() {
+        guard let anchor = anchorBeforeResize else { return }
+        anchorBeforeResize = nil
+        guard let bridge = layoutBridge else { return }
+        let length = textStorage.length
+        let probe = NSRange(location: min(max(anchor, 0), max(length - 1, 0)), length: length > 0 ? 1 : 0)
+        let box = bridge.boundingRect(forCharacterRange: probe, in: textContainer)
+        guard box != .zero else { return }
+        let top = box.minY + textContainerInset.top - adjustedContentInset.top
+        let maxY = max(contentSize.height - bounds.height + adjustedContentInset.bottom, -adjustedContentInset.top)
+        setContentOffset(CGPoint(x: 0, y: min(max(top, -adjustedContentInset.top), maxY)), animated: false)
+    }
 
     // MARK: Highlights (see `EditorHighlights.swift`)
     var highlights: [EditorHighlight] = [] {
@@ -132,6 +163,7 @@ final class MarkdownUITextView: UITextView {
         if abs(bounds.width - lastLayoutWidth) > 0.5 {
             lastLayoutWidth = bounds.width
             (delegate as? MarkdownUICoordinator)?.rebuildAll(self)
+            restoreAnchorAfterResize()
         }
         // Text above a table can change height without a restyle of the table
         // (an image switching to its source line, lazy layout finishing), which
