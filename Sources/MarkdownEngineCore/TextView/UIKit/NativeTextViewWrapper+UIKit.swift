@@ -128,15 +128,22 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
     private func apply(_ configuration: MarkdownEditorConfiguration, to tv: MarkdownUITextView) {
         tv.configuration = configuration
         let insets = configuration.textInsets
-        tv.textContainerInset = UIEdgeInsets(
+        // Only what changed: this runs on every SwiftUI update (each caret move), and setting a text
+        // view's insets or traits even to the same value relays it out and can move the scroll position.
+        let containerInset = UIEdgeInsets(
             top: max(insets.vertical, 12), left: max(insets.horizontal, 16),
             bottom: max(insets.vertical, 12), right: max(insets.horizontal, 16)
         )
-        tv.spellCheckingType = configuration.spellChecking.continuousSpellChecking ? .yes : .no
-        tv.autocorrectionType = configuration.spellChecking.automaticSpellingCorrection ? .yes : .no
-        tv.backgroundColor = configuration.activeBackground ?? .systemBackground
+        if tv.textContainerInset != containerInset { tv.textContainerInset = containerInset }
+        let spelling: UITextSpellCheckingType = configuration.spellChecking.continuousSpellChecking ? .yes : .no
+        if tv.spellCheckingType != spelling { tv.spellCheckingType = spelling }
+        let autocorrect: UITextAutocorrectionType = configuration.spellChecking.automaticSpellingCorrection ? .yes : .no
+        if tv.autocorrectionType != autocorrect { tv.autocorrectionType = autocorrect }
+        let background = configuration.activeBackground ?? .systemBackground
+        if tv.backgroundColor != background { tv.backgroundColor = background }
         // Tint drives the caret and selection handles; selection fill follows it.
-        tv.tintColor = configuration.theme.caret ?? configuration.theme.link
+        let tint = configuration.theme.caret ?? configuration.theme.link
+        if tv.tintColor != tint { tv.tintColor = tint }
     }
 }
 #endif
