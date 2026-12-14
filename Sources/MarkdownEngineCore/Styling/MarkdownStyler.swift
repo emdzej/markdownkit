@@ -187,6 +187,7 @@ enum MarkdownStyler {
         result += styleImageLinks(ctx)
         result += styleLinkPreviews(ctx)
         result += styleTables(ctx)
+        result += styleDiagrams(ctx)
         result += styleFrontmatter(ctx)
         return result
     }

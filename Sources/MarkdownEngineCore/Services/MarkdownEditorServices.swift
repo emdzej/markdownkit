@@ -184,6 +184,43 @@ public struct MarkdownEditorBus: Sendable {
 
 // MARK: - Services Container
 
+// MARK: - Diagrams
+
+/// Draws fenced blocks such as ```mermaid as pictures, in place of their source.
+///
+/// Lookups are synchronous, like `ImageProvider`'s: return the picture if it's ready, or nil and start
+/// making it; when it is ready, change `fingerprint()` and the editor restyles. While nil is returned the
+/// block shows as the plain code it is.
+public protocol DiagramRenderer: Sendable {
+    /// Whether blocks fenced with this language (the word after the backticks, any case) are drawn.
+    func supports(language: String) -> Bool
+
+    /// The picture for `source`, at most `maxWidth` points wide, or nil (not ready, or it can't be drawn).
+    func image(language: String, source: String, maxWidth: CGFloat, theme: MarkdownEditorTheme) -> DiagramImage?
+
+    /// Changes whenever a picture the editor asked for became available or changed.
+    func fingerprint() -> AnyHashable
+}
+
+public struct DiagramImage: Sendable {
+    public let image: PlatformImage
+    /// Size in points; the image is drawn at exactly this size.
+    public let size: CGSize
+
+    public init(image: PlatformImage, size: CGSize) {
+        self.image = image
+        self.size = size
+    }
+}
+
+/// Default: no diagrams, every fenced block stays code.
+public struct NoOpDiagramRenderer: DiagramRenderer {
+    public init() {}
+    public func supports(language: String) -> Bool { false }
+    public func image(language: String, source: String, maxWidth: CGFloat, theme: MarkdownEditorTheme) -> DiagramImage? { nil }
+    public func fingerprint() -> AnyHashable { 0 }
+}
+
 /// Bundles every external service the engine needs.
 ///
 /// Held by ``MarkdownEditorConfiguration/services``. The engine reads its
@@ -194,6 +231,7 @@ public struct MarkdownEditorServices: Sendable {
     public var syntaxHighlighter: any SyntaxHighlighter
     public var latex: any LatexRenderer
     public var linkPreviews: any LinkPreviewProvider
+    public var diagrams: any DiagramRenderer
     public var bus: MarkdownEditorBus
 
     public init(
@@ -201,19 +239,21 @@ public struct MarkdownEditorServices: Sendable {
         syntaxHighlighter: any SyntaxHighlighter = PlainTextSyntaxHighlighter(),
         latex: any LatexRenderer = NoOpLatexRenderer(),
         linkPreviews: any LinkPreviewProvider = NoOpLinkPreviewProvider(),
+        diagrams: any DiagramRenderer = NoOpDiagramRenderer(),
         bus: MarkdownEditorBus = .default
     ) {
         self.images = images
         self.syntaxHighlighter = syntaxHighlighter
         self.latex = latex
         self.linkPreviews = linkPreviews
+        self.diagrams = diagrams
         self.bus = bus
     }
 
     /// Changes whenever an image or link preview the editor shows may have
     /// changed; the editor restyles when it does.
     var contentFingerprint: AnyHashable {
-        AnyHashable([images.fingerprint(), linkPreviews.fingerprint()])
+        AnyHashable([images.fingerprint(), linkPreviews.fingerprint(), diagrams.fingerprint()])
     }
 
     public static let `default` = MarkdownEditorServices()
