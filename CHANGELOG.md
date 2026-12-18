@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Dutch translations for editor menus and undo actions.
 - `MarkdownEditorController`: pass one to `NativeTextViewWrapper(controller:)`
   to address that editor from outside: `insertText(_:actionName:)` replaces
   the selection as one undoable edit, `selectedRange`, `reveal(_:)` (select
