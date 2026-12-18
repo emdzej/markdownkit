@@ -77,6 +77,20 @@ struct RebuildSelectionReplayTests {
         #expect(tv.isAutomaticQuoteSubstitutionEnabled == !expectedDisabled)
     }
 
+    @Test func smartQuoteChoiceSurvivesCode() {
+        let (coord, tv) = makeEditor()
+        tv.string = "Plain\n\n```\ncode\n```"
+        tv.isAutomaticQuoteSubstitutionEnabled = true
+        for enabled in [false, true] {
+            tv.toggleAutomaticQuoteSubstitution(nil)
+            #expect(tv.isAutomaticQuoteSubstitutionEnabled == enabled)
+            coord.updateAutocorrectSettings(tv, caretLocation: 12)
+            #expect(!tv.isAutomaticQuoteSubstitutionEnabled)
+            coord.updateAutocorrectSettings(tv, caretLocation: 0)
+            #expect(tv.isAutomaticQuoteSubstitutionEnabled == enabled)
+        }
+    }
+
     // A rebuild from the SAME text (font/theme change) must restyle in place:
     // transferring the detached styled string replaces every character, which
     // moved the caret to the end of the document.

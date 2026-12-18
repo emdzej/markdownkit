@@ -113,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - macOS: an editor showing the top of its document stays at the top when its
   viewport resizes (a bar appearing above it no longer hides the first lines),
   and `safeAreaInsets` changes after creation are applied.
+- macOS: preserve the Smart Quotes menu choice when leaving code, LaTeX or links.
 - Link destinations without `://` (relative paths, `mailto:`, `#anchors`)
   were rewritten to `https://…` before reaching `onLinkClick`.
 - `NativeTextViewWrapper` keeps links clickable and text selectable

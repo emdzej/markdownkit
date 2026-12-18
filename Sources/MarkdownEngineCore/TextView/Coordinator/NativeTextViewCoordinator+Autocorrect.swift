@@ -63,7 +63,7 @@ extension NativeTextViewCoordinator {
         textView.isGrammarCheckingEnabled = shouldDisableSpelling
             ? false
             : userPrefersGrammarChecking
-        textView.isAutomaticQuoteSubstitutionEnabled = !shouldDisableSpelling
+        textView.isAutomaticQuoteSubstitutionEnabled = !shouldDisableSpelling && userPrefersSmartQuotes
         textView.isAutomaticDashSubstitutionEnabled = false
     }
 
