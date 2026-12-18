@@ -239,8 +239,10 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate, Prog
     }
 
     private func syncAfterUndoRedo(_ tv: NSTextView) {
-        guard !isWritingToolsActive, tv.string != lastSyncedText else { return }
+        guard !isWritingToolsActive else { return }
         let current = tv.string
+        // Canonically equivalent strings can have different UTF-16 ranges.
+        guard !current.utf8.elementsEqual(lastSyncedText.utf8) else { return }
         lastSyncedText = current
         text = current
         restyleParagraphs([NSRange(location: 0, length: (current as NSString).length)], in: tv)
