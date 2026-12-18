@@ -3,6 +3,12 @@
   "strings": {
     "Add Column": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom toevoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -13,6 +19,12 @@
     },
     "Add Row": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij toevoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -23,6 +35,12 @@
     },
     "Align": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitlijnen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -33,6 +51,12 @@
     },
     "Align Center": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centreren"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -43,6 +67,12 @@
     },
     "Align Left": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links uitlijnen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -53,6 +83,12 @@
     },
     "Align Right": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts uitlijnen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -63,6 +99,12 @@
     },
     "Bold": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vet"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -73,6 +115,12 @@
     },
     "Bullet": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opsomming"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -83,6 +131,12 @@
     },
     "Card Size": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaartgrootte"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -93,6 +147,12 @@
     },
     "Center": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midden"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -103,6 +163,12 @@
     },
     "Change Alignment": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitlijning wijzigen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -113,6 +179,12 @@
     },
     "Change Size": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grootte wijzigen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -123,6 +195,12 @@
     },
     "Check": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afvinken"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -133,6 +211,12 @@
     },
     "Checklist": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlelijst"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -143,6 +227,12 @@
     },
     "Column Options": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolomopties"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -153,6 +243,12 @@
     },
     "Delete Column": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom verwijderen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -163,6 +259,12 @@
     },
     "Delete Row": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij verwijderen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -173,6 +275,12 @@
     },
     "Edit as Markdown": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerken als Markdown"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -183,6 +291,12 @@
     },
     "Edit Table": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabel bewerken"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -193,6 +307,12 @@
     },
     "Fit All Columns to Content": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle kolommen aanpassen aan inhoud"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -203,6 +323,12 @@
     },
     "Fit Column Width": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolombreedte aanpassen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -213,6 +339,12 @@
     },
     "Fit Width to Content": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breedte aanpassen aan inhoud"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -223,6 +355,12 @@
     },
     "Format": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opmaak"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -233,6 +371,12 @@
     },
     "Full Width": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volledige breedte"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -243,6 +387,12 @@
     },
     "Heading": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kop"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -253,6 +403,12 @@
     },
     "Icon": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbool"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -263,6 +419,12 @@
     },
     "Icon Only": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen symbool"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -273,6 +435,12 @@
     },
     "Image Size": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingsgrootte"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -283,6 +451,12 @@
     },
     "Indent": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspringen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -293,6 +467,12 @@
     },
     "Insert": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -303,6 +483,12 @@
     },
     "Insert Column": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -313,6 +499,12 @@
     },
     "Insert Column Left": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom links invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -323,6 +515,12 @@
     },
     "Insert Column Right": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom rechts invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -333,6 +531,12 @@
     },
     "Insert File": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestand invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -343,6 +547,12 @@
     },
     "Insert Files": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestanden invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -353,6 +563,12 @@
     },
     "Insert Row": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -363,6 +579,12 @@
     },
     "Insert Row Above": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij erboven invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -373,6 +595,12 @@
     },
     "Insert Row Below": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij eronder invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -383,6 +611,12 @@
     },
     "Insert Table": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabel invoegen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -393,6 +627,12 @@
     },
     "Italic": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursief"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -403,6 +643,12 @@
     },
     "Large": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groot"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -413,6 +659,12 @@
     },
     "Left": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -423,6 +675,12 @@
     },
     "Lists": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lijsten"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -433,6 +691,12 @@
     },
     "Medium": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normaal"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -443,6 +707,12 @@
     },
     "Move Column Left": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom naar links"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -453,6 +723,12 @@
     },
     "Move Column Right": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom naar rechts"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -463,6 +739,12 @@
     },
     "Move Row Down": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij omlaag"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -473,6 +755,12 @@
     },
     "Move Row Up": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rij omhoog"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -483,6 +771,12 @@
     },
     "Numbered": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genummerd"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -493,6 +787,12 @@
     },
     "Original": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origineel"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -503,6 +803,12 @@
     },
     "Outdent": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspringing verkleinen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -513,6 +819,12 @@
     },
     "Paste Image": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeelding plakken"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -523,6 +835,12 @@
     },
     "Preview Card": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorvertoningskaart"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -533,6 +851,12 @@
     },
     "Resize Column": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolombreedte wijzigen"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -543,6 +867,12 @@
     },
     "Right": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -553,6 +883,12 @@
     },
     "Row Options": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijopties"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -563,6 +899,12 @@
     },
     "Show as Link": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon als link"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -573,6 +915,12 @@
     },
     "Show as Preview Card": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon als voorvertoningskaart"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
@@ -583,6 +931,12 @@
     },
     "Small": {
       "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
