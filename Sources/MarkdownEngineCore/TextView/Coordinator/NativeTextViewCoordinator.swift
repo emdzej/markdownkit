@@ -106,6 +106,7 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate, Prog
     var userPrefersContinuousSpellChecking: Bool = true
     var userPrefersGrammarChecking: Bool = true
     var userPrefersAutomaticSpellingCorrection: Bool = true
+    var userPrefersSmartQuotes: Bool = true
 
     /// Fires after the user toggles a spell/grammar/auto-correction menu item.
     /// Embedders persist the returned policy (e.g. to `UserDefaults`) and feed

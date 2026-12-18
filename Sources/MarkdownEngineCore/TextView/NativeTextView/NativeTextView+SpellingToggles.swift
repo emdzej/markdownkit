@@ -15,6 +15,13 @@
 import AppKit
 
 extension NativeTextView {
+    override func toggleAutomaticQuoteSubstitution(_ sender: Any?) {
+        super.toggleAutomaticQuoteSubstitution(sender)
+        guard let coordinator = delegate as? NativeTextViewCoordinator else { return }
+        coordinator.userPrefersSmartQuotes = isAutomaticQuoteSubstitutionEnabled
+        coordinator.cachedSpellingDisabled = nil
+    }
+
     override func toggleContinuousSpellChecking(_ sender: Any?) {
         super.toggleContinuousSpellChecking(sender)
         (delegate as? NativeTextViewCoordinator)?.didToggleSpellCheckingPolicy(textView: self)
